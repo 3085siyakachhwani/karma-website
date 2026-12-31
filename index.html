@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karma Enterprises | KAYNOXX elevator traction machines</title>
+<meta name="description" content="Karma Enterprises builds KAYNOXX geared (KING) and gearless (PRINCE) elevator traction machines in-house in Ahmedabad. Compare 18 models, size a shaft and request a quote.">
+<meta property="og:title" content="Karma Enterprises | KAYNOXX elevator traction machines">
+<meta property="og:description" content="18 geared and gearless traction machines for 272 to 4,000 kg shafts, built in Ahmedabad.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#b5121b">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg hidden>
+  <symbol id="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+    <path d="M30 14H26L24.5 18.8C23.1 19.3 21.8 20 20.6 20.9L16 19L13 22.8L16.2 26.8C15.6 28.1 15.2 29.5 15 31H10V36H15C15.2 37.5 15.6 38.9 16.2 40.2L13 44.2L16 48L20.6 46.1C21.8 47 23.1 47.7 24.5 48.2L26 53H30" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M30 23.5C24.2 23.5 19.5 28.2 19.5 34C19.5 39.8 24.2 44.5 30 44.5" stroke-width="2.4"/>
+    <path d="M31.5 14V53" stroke-width="3.2" stroke-linecap="square"/><path d="M39 7L44.5 4V52.5H39V7Z" fill="currentColor" stroke="none"/>
+    <path d="M47 16.5C52.8 19.8 56.5 26.4 56.5 34C56.5 44.5 48.1 53 37.5 53H31.5" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main"><svg aria-hidden="true"><use href="#logo"/></svg>Karma Enterprises</a>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#catalog">Catalog</a><a href="#selector">Selector</a><a href="#simulator">Simulator</a><a href="#factory">Factory</a><a href="#faq">FAQ</a>
+      <a class="btn white" href="#quote">Request a quote</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="pitch">
+      <h1>More powerful. More efficient.</h1>
+      <p>KAYNOXX™ traction machines, built in-house in Ahmedabad: worm-geared KING and oil-free, permanent-magnet PRINCE, for 272 to 4,000 kg shafts.</p>
+      <div class="row"><a class="btn white" href="#selector">Find your machine</a><a class="btn line" href="#catalog">See all 18 models</a></div>
+    </div>
+    <div class="machine"><i></i><i></i><img src="assets/hero-machine.png" width="640" height="540" alt="KAYNOXX PRINCE gearless traction machine with a blue housing and yellow sheave" fetchpriority="high"></div>
+  </div>
+</section>
+<section class="facts" aria-label="Range at a glance">
+  <dl class="wrap">
+    <div><dt>18 models</dt><dd>6 geared KING, 12 gearless PRINCE</dd></div>
+    <div><dt>272–4,000 kg</dt><dd>Duty load, up to 8,000 kg static</dd></div>
+    <div><dt>0.50–1.75 m/s</dt><dd>Rated speed, up to 80 m of travel</dd></div>
+    <div><dt>100% in-house</dt><dd>Made in GIDC Naroda, Ahmedabad</dd></div>
+  </dl>
+</section>
+
+<section class="wrap pad" id="catalog">
+  <div class="head"><h2>The machine catalog</h2><p>Open any machine for its full rating table and dimensional drawing, or pick up to three to compare side by side.</p></div>
+  <div class="filters">
+    <div class="seg" id="series" role="group" aria-label="Drive type"></div>
+    <label class="sr" for="find">Search machines</label><input id="find" type="search" placeholder="Search model, kg or kW">
+    <label class="sr" for="app">Building type</label><select id="app"><option value="">All buildings</option><option>Residential</option><option>Commercial</option><option>Hospital &amp; High-Traffic</option><option>Heavy Freight</option></select>
+  </div>
+  <p class="count" id="count" role="status"></p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="grey" id="selector">
+  <div class="wrap pad">
+    <div class="head"><h2>Find the machine for your shaft</h2><p>Set the load, speed and travel. We match them against every rated configuration in the catalog and take off the weight of the ropes.</p></div>
+    <div class="tool">
+      <form id="shaft" class="panel" onsubmit="return false">
+        <fieldset><legend>Drive</legend><div class="seg" id="drive"></div></fieldset>
+        <div><label class="split" for="load">Duty load <output id="loadOut" for="load"></output></label><input id="load" type="range" min="250" max="4000" step="2"><div class="chips" id="loads"></div></div>
+        <fieldset><legend>Minimum speed (m/s)</legend><div class="seg" id="speed"></div></fieldset>
+        <div><label class="split" for="travel">Travel height <output id="travelOut" for="travel"></output></label><input id="travel" type="range" min="10" max="80" step="5"></div>
+        <div><label for="roping">Roping</label><select id="roping"><option value="any">Any</option><option value="2:1">2:1</option><option value="1:1">1:1</option></select></div>
+        <button class="text" id="reset" type="button">Reset to defaults</button>
+      </form>
+      <div id="matches" aria-live="polite"></div>
+    </div>
+    <div class="energy" id="energy"></div>
+  </div>
+</section>
+
+<section class="dark" id="simulator">
+  <div class="wrap pad">
+    <div class="head"><h2>Geared or gearless? Watch both run.</h2><p>Switch the drive, load and speed to see how sheave speed, shaft power and noise change.</p></div>
+    <div class="sim">
+      <svg id="stage" viewBox="96 0 408 600" role="img" aria-label="Animated lift shaft with car, counterweight and traction machine"></svg>
+      <div class="controls">
+        <fieldset><legend>Drive</legend><div class="seg" id="simDrive"></div></fieldset>
+        <fieldset><legend>Car speed (m/s)</legend><div class="seg" id="simSpeed"></div></fieldset>
+        <fieldset><legend>Duty load (kg)</legend><div class="seg" id="simLoad"></div></fieldset>
+        <dl class="reads" id="reads"></dl>
+        <button class="btn line" id="play" type="button">Pause</button>
+        <p class="note">Calculated estimates for comparison, not certified test results.</p>
+      </div>
+    </div>
+    <ul class="why">
+      <li><h3>No machine room</h3>A gearless PRINCE sits inside the hoistway, so there is no rooftop slab to build.</li>
+      <li><h3>40% less drive loss</h3>Direct drive removes the friction of a worm gear in continuous duty.</li>
+      <li><h3>Under 54 dBA</h3>No gearbox means no gear whine and no oil to change.</li>
+      <li><h3>From 275 mm wide</h3>A narrow frame fits tight new hoistways and existing shafts.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap pad" id="factory">
+  <div class="head"><h2>Built, loaded and tested in Naroda</h2><p>Karma Enterprises was founded in 2024 in Ahmedabad to make elevator traction machines at scale, and deliver them on time.</p></div>
+  <div class="rounds">
+    <figure><div class="disc"><img src="assets/factory/machining-floor.jpg" alt="Blue motor housings and rotors on the machining floor" loading="lazy"></div><figcaption><h3>Machined here</h3>KING gearboxes and PRINCE stators are both made on our own CNC lines, by our own team.</figcaption></figure>
+    <figure><div class="disc"><img src="assets/factory/thermal-qc.jpg" alt="Engineer checking a blue motor housing with an infrared thermometer" loading="lazy"></div><figcaption><h3>Tested at full load</h3>Every machine gets thermal profiling, an acoustic balance check and brake torque calibration before dispatch.</figcaption></figure>
+    <figure><div class="disc"><img class="crop" src="assets/factory/production-batch.jpg" alt="Rows of geared traction machines ready for dispatch" loading="lazy"></div><figcaption><h3>Dispatched in batches</h3>Assembly is scaled for multi-tower schedules, and field engineers stay on call after commissioning.</figcaption></figure>
+  </div>
+</section>
+
+<section class="grey" id="faq">
+  <div class="wrap pad faq">
+    <div><h2>Questions from the field</h2><p>Maintenance, warranty and commissioning.</p>
+      <p class="desk">Stuck on a specific shaft? Send the serial number and fault code to the engineering desk.<br><a href="tel:+919925577565">+91 99255 77565</a><br><a href="mailto:kaynoxx-karma@gmail.com">kaynoxx-karma@gmail.com</a></p></div>
+    <div><div class="filters"><div class="seg" id="topics" role="group" aria-label="Topic"></div><label class="sr" for="ask">Search questions</label><input id="ask" type="search" placeholder="Search: gear oil, brake, spares"></div><div id="answers"></div></div>
+  </div>
+</section>
+
+<section class="red" id="quote">
+  <div class="wrap pad quote">
+    <div><h2>Tell us about your shaft</h2><p>Our Ahmedabad engineers reply with verified drawings, brake compatibility and factory pricing, within one business day.</p>
+      <address>177/7, Shed-B, Phase 1, Opp. Ingersoll Rand,<br>GIDC, Naroda, Ahmedabad 382330</address>
+      <p><a href="tel:+919925577565">+91 99255 77565</a><br><a href="mailto:kaynoxx-karma@gmail.com">kaynoxx-karma@gmail.com</a></p>
+      <a class="btn line" href="https://karmaenterprises.vercel.app/assets/aistudio/Kaynoxx_Final_5faa77cf.pdf" target="_blank" rel="noopener">Full catalog (PDF, 9.5 MB)</a></div>
+    <form id="rfq" class="panel" novalidate>
+      <div class="wide"><label for="pick">Machines</label><div class="chips" id="picked"></div><select id="pick"></select></div>
+      <div><label for="name">Full name</label><input id="name" autocomplete="name" required></div>
+      <div><label for="company">Company</label><input id="company" autocomplete="organization" required></div>
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      <div><label for="phone">Phone</label><input id="phone" type="tel" autocomplete="tel" required></div>
+      <div class="wide"><label for="city">City or project site</label><input id="city" required></div>
+      <div><label for="qLoad">Duty load (kg)</label><input id="qLoad" type="number" min="1" value="680"></div>
+      <div><label for="qTravel">Travel height (m)</label><input id="qTravel" type="number" min="1" value="30"></div>
+      <div class="wide"><label for="notes">Notes (optional)</label><textarea id="notes" rows="3" placeholder="Quantity, brake voltage, inverter, delivery date"></textarea></div>
+      <div class="wide"><input type="checkbox" id="botcheck" hidden tabindex="-1" aria-hidden="true"><button class="btn" id="send" type="submit">Write the email</button><p class="note" id="sent" role="status">This opens your email app with the request filled in. You press send.</p></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Karma Enterprises</span>
+  <p>KAYNOXX™ elevator traction machines. Made in India.</p><p>© <span id="year">2026</span> Karma Enterprises</p>
+</div></footer>
+
+<div class="tray" id="tray" hidden><span id="trayText"></span><button class="btn" id="openCompare" type="button">Compare</button><button class="text" id="clearCompare" type="button">Clear</button></div>
+<dialog id="sheet"></dialog>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

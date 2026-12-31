@@ -3,9 +3,11 @@ const byId = id => MACHINES.find(m => m.id === id);
 const num = n => n.toLocaleString('en-IN');
 const range = (a, b, f = num) => a === b ? f(a) : `${f(a)}–${f(b)}`;
 const sp = n => n.toFixed(2);
-const drive = m => m.category === 'geared' ? 'Geared, worm drive' : 'Gearless, permanent magnet';
+const drive = m => m.category === 'geared' ? 'Geared Worm Drive' : 'Gearless MRL PMSM';
 const title = m => `${m.series} <b>${m.modelNumber}</b>`;
 const kv = rows => `<dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+
+const grid = rows => `<dl class="grid">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 
 // Row of toggle buttons. options: [value, label]
 function segment(el, options, value, onPick) {
@@ -26,22 +28,21 @@ $('year').textContent = new Date().getFullYear();
 /* ---------- Catalog ---------- */
 const list = { series: 'all', q: '', app: '' };
 let compare = [], quote = [];
-const cmpBtn = m => `<button class="text" type="button" data-compare="${m.id}" aria-pressed="${compare.includes(m.id)}">${compare.includes(m.id) ? 'Remove from compare' : 'Compare'}</button>`;
+const cmpBtn = m => `<button class="btn ghost sm" type="button" data-compare="${m.id}" aria-pressed="${compare.includes(m.id)}">${compare.includes(m.id) ? '✓ Compared' : 'Compare'}</button>`;
 
 function drawCards() {
   const q = list.q.trim().toLowerCase();
   const found = MACHINES.filter(m => (list.series === 'all' || m.category === list.series) && (!list.app || m.applicationClass === list.app) &&
     (!q || `${m.model} ${m.tagline} ${m.powerRangeLabel} ${m.dutyLoadMinKg} ${m.dutyLoadMaxKg} ${m.maxStaticLoadKg}`.toLowerCase().includes(q)));
-  $('count').textContent = `Showing ${found.length} of ${MACHINES.length} machines. Red bars show maximum duty load on a 0–4,000 kg scale.`;
-  $('cards').innerHTML = found.map(m => `<article class="card">
-    <button class="open" type="button" data-open="${m.id}" aria-label="Open ${m.model} specifications"><h3>${title(m)}</h3><small>${drive(m)}</small>
-    <img src="${m.imageUrl}" width="560" height="460" alt="" loading="lazy"></button>
-    <div class="bar"><i style="width:${m.dutyLoadMaxKg / 40}%"></i></div>
-    ${kv([['Duty load', range(m.dutyLoadMinKg, m.dutyLoadMaxKg) + ' kg'], ['Static load', num(m.maxStaticLoadKg) + ' kg'], ['Power', m.powerRangeLabel], ['Top speed', sp(m.speedMaxMs) + ' m/s'], ['For', m.applicationClass]])}
-    <div class="row"><button class="text" type="button" data-open="${m.id}">Specs and drawing</button>${cmpBtn(m)}</div></article>`).join('') ||
+  $('count').textContent = `Showing ${found.length} of ${MACHINES.length} traction machines`;
+  $('cards').innerHTML = found.map(m => `<article class="card"><div class="face">
+    <p class="split"><b>${drive(m)}</b><span>${m.applicationClass}</span></p><h3>${title(m)}</h3><p class="tag">${m.tagline}</p>
+    <button class="open" type="button" data-open="${m.id}" aria-label="Open ${m.model} specifications"><img src="${m.imageUrl}" width="560" height="460" alt="" loading="lazy"></button>
+    ${grid([['Duty Load', range(m.dutyLoadMinKg, m.dutyLoadMaxKg) + ' kg'], ['Max Static Load', num(m.maxStaticLoadKg) + ' kg'], ['Power Range', m.powerRangeLabel], ['Speed / Weight', `${sp(m.speedMaxMs)} m/s · ${m.weightKg} kg`]])}</div>
+    <div class="acts"><button class="btn dark sm" type="button" data-open="${m.id}">Specs &amp; CAD</button>${cmpBtn(m)}<button class="text red" type="button" data-quote="${m.id}">Quote</button></div></article>`).join('') ||
     `<div class="none" style="grid-column:1/-1">No machine matches those filters.<br><button class="btn" type="button" id="clearFilters">Show all machines</button></div>`;
 }
-const markSeries = segment($('series'), [['all', 'All 18'], ['geared', 'KING geared'], ['gearless', 'PRINCE gearless']], 'all', v => { list.series = v; drawCards(); });
+const markSeries = segment($('series'), [['all', 'All Models (18)'], ['geared', 'Geared · KING (6)'], ['gearless', 'Gearless · PRINCE (12)']], 'all', v => { list.series = v; drawCards(); });
 $('find').oninput = e => { list.q = e.target.value; drawCards(); };
 $('app').onchange = e => { list.app = e.target.value; drawCards(); };
 
@@ -140,20 +141,21 @@ function drawSelector() {
   $('load').value = want.load; $('travel').value = want.travel; $('roping').value = want.roping;
   $('loadOut').textContent = num(want.load) + ' kg'; $('travelOut').textContent = want.travel + ' m';
   markLoads(want.load);
-  const r = match(), [top, ...rest] = r;
-  $('matches').innerHTML = top ? `<div class="best"><img src="${top.m.imageUrl}" width="560" height="460" alt=""><div><p>Best fit of ${r.length} matching machine${r.length > 1 ? 's' : ''}</p><h3>${title(top.m)}</h3>${kv([
-      ['Rated load', num(top.c.loadKg) + ' kg'], ['After rope weight', num(top.c.loadKg - top.rope) + ' kg'], ['Power', `${top.c.powerKw} kW at ${sp(top.c.speedMs)} m/s`],
-      ['Sheave', `${top.c.sheaveMm} mm, ${sheaveRpm(top.c.speedMs, top.c.sheaveMm, top.c.roping)} rpm`], ['Ropes', `${top.c.ropeSpec} × ${top.c.grooves}, ${top.c.roping}`]])}</div>
-    <div class="row"><button class="btn" type="button" data-quote="${top.m.id}" data-shaft="1">Request a quote</button><button class="text" type="button" data-open="${top.m.id}">Specs and drawing</button>${cmpBtn(top.m)}</div></div>
-    ${rest.length ? `<ul class="others">${rest.slice(0, 4).map(({ m, c }) => `<li><img src="${m.imageUrl}" width="560" height="460" alt=""><div><strong>${m.model}</strong><small>${num(c.loadKg)} kg, ${c.powerKw} kW, ${c.roping}, ${m.weightKg} kg machine</small></div><button class="text" type="button" data-open="${m.id}">Specs</button></li>`).join('')}</ul>` : ''}
-    <p class="note">Catalog loads exclude rope weight. The net figure is an estimate at 50% counterweight balance.</p>`
+  const r = match();
+  $('matchCount').textContent = `${r.length} compatible model${r.length === 1 ? '' : 's'} found`;
+  $('matches').innerHTML = r.length ? r.slice(0, 5).map(({ m, c, rope }, i) => { const spare = Math.round((c.loadKg - want.load) / want.load * 100); return `<article class="fit${i ? '' : ' best'}">
+    <img src="${m.imageUrl}" width="560" height="460" alt=""><div><p class="meta">${i ? '' : '<b>Best Fit</b>'}<span>${m.category === 'geared' ? 'Geared KING' : 'Gearless PRINCE'}</span><span class="mono">Roping ${c.roping}</span><span class="mono">+${spare}% load margin</span></p><h3>${title(m)}</h3>
+    ${grid([['Rated / Net Load', `${num(c.loadKg)} / ${num(c.loadKg - rope)} kg`], ['Power / Speed', `${c.powerKw} kW · ${sp(c.speedMs)} m/s`], ['Sheave &amp; RPM', `Φ${c.sheaveMm} · ${sheaveRpm(c.speedMs, c.sheaveMm, c.roping)}`], ['Rope &amp; Est. Wt.', `${c.ropeSpec}×${parseInt(c.grooves)} (~${rope} kg)`]])}</div>
+    <div class="acts"><span>${m.dimensionsMm} mm, ${m.weightKg} kg</span>${cmpBtn(m)}<button class="btn soft sm" type="button" data-open="${m.id}">Inspect CAD</button><button class="btn sm" type="button" data-quote="${m.id}" data-shaft="1">Add to Quote</button></div></article>`; }).join('') +
+    `<p class="note">${r.length > 5 ? `Showing the 5 closest fits of ${r.length}. ` : ''}Catalog loads exclude rope weight. Net load is an estimate at 50% counterweight balance.</p>`
     : `<div class="none"><h3>No standard machine covers this shaft</h3><p>Try a lower speed or travel height, or ask our engineers for a custom proposal.</p><button class="btn" type="button" data-quote="" data-shaft="1">Ask for a custom proposal</button></div>`;
   const e = yearlyEnergy(want.load, want.speed);
-  $('energy').innerHTML = `<p><span class="big">${num(e.saved)} kWh</span> saved a year by going gearless at this load and speed, or about ${num(e.co2)} kg of CO₂. Estimated for roughly 350 trips a day.</p>
-    <div class="usage"><div>KING geared: ${num(e.geared)} kWh a year<i style="width:100%"></i></div><div>PRINCE gearless: ${num(e.gearless)} kWh a year<i style="width:${e.gearless / e.geared * 100}%"></i></div></div>`;
+  $('energy').innerHTML = `<p class="split"><b class="h">Gearless Energy Advantage</b><b class="mono red">−${Math.round(e.saved / e.geared * 100)}% kWh / yr</b></p><p class="note">Estimated for a ${num(want.load)} kg shaft at ${sp(want.speed)} m/s, about 350 trips a day.</p>
+    <div class="usage mono"><p class="split"><span>Worm Geared (KING)</span><span>${num(e.geared)} kWh</span></p><i></i><p class="split"><span>Gearless (PRINCE)</span><span>${num(e.gearless)} kWh</span></p><i class="r" style="width:${e.gearless / e.geared * 100}%"></i></div>
+    <p class="split note"><span>Saves <b>${num(e.saved)} kWh</b></span><span>CO₂ cut <b>${num(e.co2)} kg</b></span></p>`;
 }
-const markLoads = segment($('loads'), [[272, '4P'], [408, '6P'], [544, '8P'], [680, '10P'], [1088, '16P'], [1360, '20P'], [2000, '29P'], [3000, 'Freight 3 t']], 680, v => { want.load = +v; drawSelector(); });
-const markDrive = segment($('drive'), [['all', 'Any'], ['gearless', 'Gearless'], ['geared', 'Geared']], 'all', v => { want.drive = v; drawSelector(); });
+const markLoads = segment($('loads'), [[272, '4P'], [408, '6P'], [544, '8P'], [680, '10P'], [1088, '16P'], [1360, '20P'], [2000, '29P'], [3000, 'Freight']].map(([v, l]) => [v, `${l} · ${v} kg`]), 680, v => { want.load = +v; drawSelector(); });
+const markDrive = segment($('drive'), [['all', 'Any Drive'], ['gearless', 'Gearless'], ['geared', 'Geared']], 'all', v => { want.drive = v; drawSelector(); });
 const markSpeed = segment($('speed'), [.5, .65, 1, 1.5, 1.75].map(v => [v, sp(v)]), 1, v => { want.speed = +v; drawSelector(); });
 $('load').oninput = e => { want.load = +e.target.value; drawSelector(); };
 $('travel').oninput = e => { want.travel = +e.target.value; drawSelector(); };
@@ -164,7 +166,7 @@ $('reset').onclick = () => { want = { ...defaults }; markDrive('all'); markSpeed
 const sim = { drive: 'gearless', speed: 1, load: 680, pos: .3, dir: 1, angle: 0, on: !matchMedia('(prefers-reduced-motion:reduce)').matches };
 function drawStage() {
   const g = sim.drive === 'geared', y = g ? 66 : 150, roof = g ? 126 : 86;
-  const spokes = [0, 60, 120, 180, 240, 300].map(a => `<path d="M0-12V-38" transform="rotate(${a})" stroke="#f5b335" stroke-width="9"/>`).join('');
+  const spokes = [0, 60, 120, 180, 240, 300].map(a => `<path d="M0-12V-38" transform="rotate(${a})" stroke="#f5a623" stroke-width="9"/>`).join('');
   $('stage').innerHTML = `<rect x="160" y="${roof}" width="280" height="${586 - roof}" fill="#1c1e21"/>
     ${[1, 3, 5, 7, 9, 11].map((f, i) => `<path d="M150 ${570 - i * 68}h20" stroke="#7d838d" stroke-width="2"/><text x="142" y="${575 - i * 68}" text-anchor="end">${f}</text>`).join('')}
     <path d="M160 ${roof}V586H440V${roof}" fill="none" stroke="#7d838d" stroke-width="4"/>
@@ -172,22 +174,27 @@ function drawStage() {
       <rect x="352" y="42" width="80" height="50" rx="6" fill="#1f5fc4"/><path d="M370 42v50M388 42v50M406 42v50" stroke="#174a9b" stroke-width="4"/><circle cx="320" cy="66" r="44" fill="#1f5fc4"/>`
       : `<path d="M150 86H450" stroke="#c6cad1" stroke-width="10"/><text x="160" y="66">No machine room</text><rect x="284" y="92" width="72" height="84" rx="6" fill="#1f5fc4"/>`}
     <g id="ropes" fill="none" stroke="#e4e6ea" stroke-width="3"></g>
-    <g transform="translate(320 ${y})"><g id="wheel"><circle r="44" fill="none" stroke="#f5b335" stroke-width="12"/>${spokes}<circle r="13" fill="#e4e6ea"/><circle r="4" cy="-7" fill="#1c1e21"/></g></g>
+    <g transform="translate(320 ${y})"><g id="wheel"><circle r="44" fill="none" stroke="#f5a623" stroke-width="12"/>${spokes}<circle r="13" fill="#e4e6ea"/><circle r="4" cy="-7" fill="#1c1e21"/></g></g>
     <g id="cwt"><rect x="${g ? 341 : 350}" width="${g ? 58 : 68}" height="96" fill="#7d838d"/><path d="M${g ? 341 : 350} 24h${g ? 58 : 68}m0 24h-${g ? 58 : 68}m0 24h${g ? 58 : 68}" stroke="#4a4f57" stroke-width="3"/></g>
     <g id="car"><rect x="${g ? 205 : 191}" width="130" height="96" rx="3" fill="#b5121b"/><rect x="${g ? 215 : 201}" y="12" width="110" height="74" fill="#fff"/><path d="M${g ? 270 : 256} 12v74" stroke="#9aa0a9" stroke-width="2"/><text x="${g ? 270 : 256}" y="56" text-anchor="middle" style="fill:#1c1e21;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:6px">${num(sim.load)} kg</text></g>`;
   const rpm = sheaveRpm(sim.speed, g ? 530 : 320, g ? '1:1' : '2:1'), eff = g ? .72 : .9;
   const kw = Math.max(1.2, Math.round(.5 * sim.load * 9.81 * sim.speed / (1000 * eff) * 10) / 10);
-  $('reads').innerHTML = [['Sheave speed', rpm + ' rpm'], ['Rope speed', sp(sim.speed * (g ? 1 : 2)) + ' m/s'], ['Shaft power', kw + ' kW'], ['Noise', `~${Math.round(g ? 61 + sim.speed * 6 : 48 + sim.speed * 4)} dBA`], ['Efficiency', eff * 100 + '%'], ['Roping', g ? '1:1' : '2:1']]
+  $('reads').innerHTML = [['Sheave Speed', rpm + ' rpm'], ['Rope Velocity', sp(sim.speed * (g ? 1 : 2)) + ' m/s'], ['Shaft Power', kw + ' kW'], ['Acoustic Level', `~${Math.round(g ? 61 + sim.speed * 6 : 48 + sim.speed * 4)} dBA`], ['Drive Efficiency', eff * 100 + '%'], ['Machine Room', g ? 'Required' : 'None']]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('wheel2').innerHTML = `<circle r="44" fill="none" stroke="#f5a623" stroke-width="9"/><circle r="36" fill="none" stroke="#f5a623" stroke-dasharray="3 4"/>${spokes}<circle r="13" fill="#e4e6ea"/><circle r="4" cy="-7" fill="#b5121b"/>`;
+  $('simTitle').textContent = g ? 'KING · 1:1 worm-geared drive · Φ530 mm sheave' : 'PRINCE MRL · 2:1 direct drive · Φ320 mm sheave';
+  $('crossSpec').innerHTML = [['Sheave dia.', g ? 'Φ530 mm' : 'Φ320 mm'], ['Roping', g ? '1:1' : '2:1'], ['Torque', Math.round(kw * 1000 / (rpm * 2 * Math.PI / 60)) + ' Nm'], ['Brake', g ? '110/220V DC' : '110V DC'], ['Lubrication', g ? 'Gear oil' : 'Oil-free']].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   place();
 }
 function place() {
   const g = sim.drive === 'geared', y = g ? 66 : 150, span = 226, car = 478 - sim.pos * span, cw = 252 + sim.pos * span;
   $('car').setAttribute('transform', `translate(0 ${car})`); $('cwt').setAttribute('transform', `translate(0 ${cw})`);
-  $('wheel').setAttribute('transform', `rotate(${sim.angle})`);
+  for (const w of ['wheel', 'wheel2']) $(w).setAttribute('transform', `rotate(${sim.angle})`);
+  const floor = `Floor ${String(1 + Math.round(sim.pos * 11)).padStart(2, '0')} / 12 · ${sim.dir > 0 ? 'UP' : 'DOWN'}`;
+  if ($('simFloor').textContent !== floor) $('simFloor').textContent = floor;
   const p = t => t - 16; // pulley centre above car and counterweight
   $('ropes').innerHTML = g ? `<path d="M270 ${car}V${y}A50 50 0 0 1 370 ${y}V${cw}"/>`
-    : `<path d="M242 90V${p(car)}A14 14 0 0 0 270 ${p(car)}V${y}A50 50 0 0 1 370 ${y}V${p(cw)}A14 14 0 0 0 398 ${p(cw)}V90"/><circle cx="256" cy="${p(car)}" r="11" fill="#f5b335" stroke="none"/><circle cx="384" cy="${p(cw)}" r="11" fill="#f5b335" stroke="none"/>`;
+    : `<path d="M242 90V${p(car)}A14 14 0 0 0 270 ${p(car)}V${y}A50 50 0 0 1 370 ${y}V${p(cw)}A14 14 0 0 0 398 ${p(cw)}V90"/><circle cx="256" cy="${p(car)}" r="11" fill="#f5a623" stroke="none"/><circle cx="384" cy="${p(cw)}" r="11" fill="#f5a623" stroke="none"/>`;
 }
 let last = 0, visible = true;
 function tick(t) {
@@ -202,10 +209,11 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe($('stage'));
-segment($('simDrive'), [['gearless', 'Gearless PRINCE'], ['geared', 'Geared KING']], sim.drive, v => { sim.drive = v; drawStage(); });
+segment($('simDrive'), [['gearless', 'Gearless MRL (2:1)'], ['geared', 'Geared Worm (1:1)']], sim.drive, v => { sim.drive = v; drawStage(); });
 segment($('simSpeed'), [.65, 1, 1.5, 1.75].map(v => [v, sp(v)]), 1, v => { sim.speed = +v; drawStage(); });
 segment($('simLoad'), [408, 680, 1088, 2000].map(v => [v, num(v)]), 680, v => { sim.load = +v; drawStage(); });
 const playLabel = () => { $('play').textContent = sim.on ? 'Pause' : 'Run'; };
+$('flip').onclick = () => { sim.dir *= -1; place(); };
 $('play').onclick = () => { sim.on = !sim.on; playLabel(); };
 
 /* ---------- FAQ ---------- */
@@ -213,9 +221,9 @@ const faq = { topic: 'all', q: '' };
 function drawFaq() {
   const q = faq.q.trim().toLowerCase();
   const found = FAQS.filter(f => (faq.topic === 'all' || f.category === faq.topic) && (!q || [f.question, f.answer, f.specNote, f.seriesScope, ...f.keywords].join(' ').toLowerCase().includes(q)));
-  $('answers').innerHTML = found.map((f, i) => `<details${i ? '' : ' open'}><summary>${f.question}</summary><p>${f.answer}</p><p class="note">${f.specNote}</p></details>`).join('') || '<div class="none">Nothing on that yet. Call or email the engineering desk and we will answer it.</div>';
+  $('answers').innerHTML = found.map((f, i) => `<details${i ? '' : ' open'}><summary><span><small>${{ maintenance: 'Maintenance', warranty: 'Warranty', 'technical-support': 'Technical Support' }[f.category]} · ${f.seriesScope}</small>${f.question}</span></summary><p>${f.answer}</p><p class="note mono">${f.specNote}</p></details>`).join('') || '<div class="none">Nothing on that yet. Call or email the engineering desk and we will answer it.</div>';
 }
-segment($('topics'), [['all', 'All'], ['maintenance', 'Maintenance'], ['warranty', 'Warranty'], ['technical-support', 'Support']], 'all', v => { faq.topic = v; drawFaq(); });
+segment($('topics'), [['all', 'All Topics'], ['maintenance', 'Maintenance'], ['warranty', 'Warranty'], ['technical-support', 'Technical Support']], 'all', v => { faq.topic = v; drawFaq(); });
 $('ask').oninput = e => { faq.q = e.target.value; drawFaq(); };
 
 /* ---------- Quote request ---------- */
